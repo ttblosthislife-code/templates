@@ -302,6 +302,10 @@
   \endgroup
 }
 
+% gpt
+\newif\ifkactltightnext
+\kactltightnextfalse
+
 \newcommand{\kactlimport}[2][]{ % Using empty default parameter
 	\leftcaption{}\rightcaption{}
 	\setboolean{hasdescription}{false}
@@ -309,12 +313,32 @@
 	\setboolean{hastime}{false}
 	\setboolean{hasmemory}{false}
 	\setboolean{hasleftcaption}{false}
+
+	% \myneedspace{3\baselineskip}
+	% \penalty-100
+	% {\large #2}
+
+	% gpt
+	% \myneedspace{3\baselineskip}
+	% \penalty-100
+	% {\setlength{\parskip}{0pt}\noindent\large #2}
+
+	% gpt
 	\myneedspace{3\baselineskip}
 	\penalty-100
-	{\large #2}
+	\ifkactltightnext
+    {\setlength{\parskip}{1pt}\noindent\large #2}
+	\else
+			{\large #2}
+	\fi
+	\kactltightnextfalse
+
 	\immediate\write18{rm -f \@builddir/kactl.tmp} % Don't include old kactl.tmp on failure.
 	\immediate\write18{python3 content/tex/preprocessor.py -i "\@kactldir/#2" -o \@builddir/kactl.tmp #1}
-	\immediate\input{\@builddir/kactl.tmp}
+	% \immediate\input{\@builddir/kactl.tmp}
+	% gpt
+	\immediate\input{\@builddir/kactl.tmp}%
+	\@ifnextchar\kactlimport{\kactltightnexttrue}{}
 }
 
 \newcommand{\import}[1]{
